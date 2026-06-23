@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delfina · Owner Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#15110E; --bg2:#1C1714; --card:#211A16; --card2:#271F1A;
+    --line:rgba(236,227,212,.10); --line2:rgba(236,227,212,.18);
+    --ink:#ECE3D4; --muted:#A2937D; --muted2:#7C6F5C;
+    --brass:#C9A24B; --brass-soft:#E2C684; --rosewood:#8A4B2F;
+    --good:#86A86B; --warn:#D98A4A;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(1200px 700px at 80% -10%, rgba(201,162,75,.10), transparent 55%),
+      radial-gradient(900px 600px at -10% 110%, rgba(138,75,47,.12), transparent 50%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    font-size:15px; line-height:1.55; min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wordmark{font-family:'Fraunces',serif; font-weight:500; letter-spacing:.22em; text-transform:uppercase}
+  .eyebrow{font-family:'Spline Sans Mono',monospace; font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:var(--brass)}
+  .mono{font-family:'Spline Sans Mono',monospace}
+  h1,h2,h3{font-family:'Fraunces',serif; font-weight:500; margin:0; line-height:1.1}
+  button{font-family:inherit; cursor:pointer}
+  .hidden{display:none !important}
+
+  /* ---------- Rosette motif ---------- */
+  .rosette{position:relative; border-radius:50%; background:
+      radial-gradient(circle at 50% 50%, #2c231d 0 22%, transparent 22.5%),
+      conic-gradient(from 0deg, var(--brass) 0 8deg, transparent 8deg 16deg, var(--rosewood) 16deg 24deg, transparent 24deg 32deg);
+      box-shadow: inset 0 0 0 1px rgba(201,162,75,.5), inset 0 0 0 7px var(--card), inset 0 0 0 8px rgba(201,162,75,.35);
+  }
+
+  /* ---------- Login ---------- */
+  #login{min-height:100vh; display:grid; place-items:center; padding:24px}
+  .login-card{width:100%; max-width:400px; text-align:center}
+  .login-card .mark{width:64px; height:64px; margin:0 auto 26px}
+  .login-card .wordmark{font-size:24px; display:block; margin-bottom:6px}
+  .login-sub{color:var(--muted); font-size:13px; margin-bottom:34px}
+  .field{text-align:left; margin-bottom:14px}
+  .field label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px; letter-spacing:.02em}
+  .field input{width:100%; background:var(--card); border:1px solid var(--line2); color:var(--ink);
+    border-radius:10px; padding:12px 14px; font-size:15px; outline:none; transition:border-color .15s}
+  .field input:focus{border-color:var(--brass)}
+  .btn{border:none; border-radius:10px; padding:13px 18px; font-size:14px; font-weight:600; letter-spacing:.01em; transition:transform .08s, filter .15s}
+  .btn:active{transform:translateY(1px)}
+  .btn-brass{background:linear-gradient(180deg,var(--brass-soft),var(--brass)); color:#241a08; width:100%; margin-top:8px}
+  .btn-brass:hover{filter:brightness(1.05)}
+  .btn-ghost{background:transparent; color:var(--ink); border:1px solid var(--line2)}
+  .btn-ghost:hover{border-color:var(--brass); color:var(--brass-soft)}
+  .login-note{margin-top:22px; font-size:12px; color:var(--muted2)}
+
+  /* ---------- App shell ---------- */
+  header.bar{display:flex; align-items:center; justify-content:space-between; padding:18px 26px;
+    border-bottom:1px solid var(--line); position:sticky; top:0; backdrop-filter:blur(8px);
+    background:rgba(21,17,14,.7); z-index:5}
+  header .wordmark{font-size:17px}
+  .bar-right{display:flex; align-items:center; gap:16px; font-size:13px; color:var(--muted)}
+  .avatar{width:30px; height:30px; border-radius:50%; background:var(--card2); border:1px solid var(--line2);
+    display:grid; place-items:center; font-family:'Fraunces',serif; color:var(--brass-soft); font-size:14px}
+  .link-btn{background:none; border:none; color:var(--muted); font-size:13px}
+  .link-btn:hover{color:var(--brass-soft)}
+  main{max-width:980px; margin:0 auto; padding:38px 26px 80px}
+
+  .page-head{margin-bottom:30px}
+  .page-head h1{font-size:34px; letter-spacing:-.01em}
+  .page-head .eyebrow{margin-bottom:12px; display:block}
+  .page-head p{color:var(--muted); margin:8px 0 0; max-width:52ch}
+
+  /* ---------- Instrument grid ---------- */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px}
+  .inst{background:linear-gradient(180deg,var(--card),var(--bg2)); border:1px solid var(--line);
+    border-radius:var(--r); overflow:hidden; cursor:pointer; transition:transform .18s, border-color .18s, box-shadow .18s; text-align:left}
+  .inst:hover{transform:translateY(-3px); border-color:var(--line2); box-shadow:0 18px 40px -24px rgba(0,0,0,.8)}
+  .inst-top{height:140px; position:relative; display:grid; place-items:center;
+    background:
+      radial-gradient(120% 140% at 50% -30%, rgba(201,162,75,.16), transparent 60%),
+      repeating-linear-gradient(95deg, rgba(138,75,47,.16) 0 6px, rgba(138,75,47,.05) 6px 13px), #1a1411}
+  .inst-top .rosette{width:78px; height:78px}
+  .inst-body{padding:18px 18px 20px}
+  .inst-body .eyebrow{display:block; margin-bottom:8px}
+  .inst-body h3{font-size:20px; margin-bottom:4px}
+  .inst-serial{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted2); margin-bottom:14px}
+  .chips{display:flex; flex-wrap:wrap; gap:7px}
+  .chip{font-size:11px; padding:4px 9px; border-radius:999px; border:1px solid var(--line2); color:var(--muted);
+    display:inline-flex; align-items:center; gap:5px}
+  .chip.good{color:var(--good); border-color:rgba(134,168,107,.4)}
+  .chip.warn{color:var(--warn); border-color:rgba(217,138,74,.45)}
+  .dot{width:6px; height:6px; border-radius:50%; background:currentColor}
+
+  /* ---------- Detail ---------- */
+  .back{background:none; border:none; color:var(--muted); font-size:13px; padding:0; margin-bottom:22px; display:inline-flex; gap:7px; align-items:center}
+  .back:hover{color:var(--brass-soft)}
+  .detail-head{display:flex; gap:20px; align-items:center; margin-bottom:8px}
+  .detail-head .rosette{width:60px; height:60px; flex:none}
+  .detail-head h1{font-size:30px}
+  .detail-meta{color:var(--muted); font-size:13px; margin-top:4px}
+  .detail-meta .mono{color:var(--brass-soft)}
+
+  .tabs{display:flex; gap:4px; border-bottom:1px solid var(--line); margin:28px 0 26px}
+  .tab{background:none; border:none; color:var(--muted); padding:11px 4px; margin-right:22px; font-size:14px; position:relative}
+  .tab.active{color:var(--ink)}
+  .tab.active::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--brass)}
+
+  .panel{display:none}
+  .panel.active{display:block; animation:fade .25s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+
+  .block{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px 22px; margin-bottom:16px}
+  .block h3{font-size:16px; margin-bottom:3px}
+  .block .desc{color:var(--muted); font-size:13px; margin-bottom:16px}
+  .row{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 0; border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:none}
+  .row .label{font-size:14px}
+  .row .sub{font-size:12px; color:var(--muted2); margin-top:2px}
+  .row .uid{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted)}
+  .row-actions{display:flex; gap:8px; align-items:center}
+  .mini{font-size:12px; padding:6px 11px; border-radius:8px; background:transparent; border:1px solid var(--line2); color:var(--muted)}
+  .mini:hover{border-color:var(--brass); color:var(--brass-soft)}
+  .mini.danger:hover{border-color:#c0654b; color:#e08b72}
+
+  .pin{font-family:'Spline Sans Mono',monospace; font-size:22px; letter-spacing:.3em; color:var(--brass-soft)}
+
+  /* Locator */
+  .locator-state{display:flex; gap:14px; align-items:flex-start}
+  .satellite{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;
+    background:rgba(134,168,107,.12); border:1px solid rgba(134,168,107,.4); color:var(--good); font-size:18px}
+  .note{font-size:12.5px; color:var(--muted2); background:var(--bg2); border:1px solid var(--line);
+    border-left:2px solid var(--brass); border-radius:8px; padding:11px 13px; margin-top:14px; line-height:1.5}
+  .battery-wrap{margin-top:18px}
+  .battery-bar{height:8px; border-radius:99px; background:var(--bg2); overflow:hidden; border:1px solid var(--line); margin:8px 0}
+  .battery-fill{height:100%; border-radius:99px; background:linear-gradient(90deg,var(--warn),#e0a35a); transition:width .4s}
+  .battery-meta{display:flex; justify-content:space-between; font-size:12px; color:var(--muted)}
+
+  /* ---------- Digital label (signature) ---------- */
+  .label-intro{font-size:12.5px; color:var(--muted2); margin-bottom:18px; text-align:center}
+  .plate{max-width:430px; margin:0 auto; background:
+      radial-gradient(140% 120% at 50% 0%, #2a2018, #1d1611);
+    border-radius:18px; padding:6px;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,.9), inset 0 0 0 1px rgba(201,162,75,.5)}
+  .plate-inner{border:1px solid rgba(201,162,75,.35); border-radius:13px; padding:30px 28px; position:relative;
+    background:linear-gradient(180deg, rgba(201,162,75,.04), transparent)}
+  .plate-inner::before, .plate-inner::after{content:""; position:absolute; left:14px; right:14px; height:1px; background:rgba(201,162,75,.25)}
+  .plate-inner::before{top:8px} .plate-inner::after{bottom:8px}
+  .plate .rosette{width:50px; height:50px; margin:0 auto 16px}
+  .plate-maker{text-align:center}
+  .plate-maker .wordmark{font-size:20px; display:block}
+  .plate-maker .latin{font-family:'Fraunces',serif; font-style:italic; color:var(--brass-soft); font-size:13px; margin-top:4px}
+  .plate-spec{margin-top:22px; border-top:1px solid rgba(201,162,75,.2); padding-top:18px}
+  .spec-row{display:flex; justify-content:space-between; gap:12px; font-size:13px; padding:7px 0}
+  .spec-row .k{color:var(--muted)}
+  .spec-row .v{text-align:right}
+  .spec-row .v small{display:block; color:var(--good); font-size:10.5px; letter-spacing:.04em; margin-top:1px}
+  .plate-foot{display:flex; justify-content:space-between; align-items:center; margin-top:18px; padding-top:14px;
+    border-top:1px solid rgba(201,162,75,.2); font-family:'Spline Sans Mono',monospace; font-size:11px; color:var(--muted2)}
+  .verified{display:inline-flex; align-items:center; gap:6px; color:var(--good); font-family:'Inter'; font-size:11px}
+
+  .videos{margin-top:30px}
+  .videos h3{font-size:16px; margin-bottom:14px; text-align:center}
+  .vid-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px}
+  .vid{background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; cursor:pointer; transition:border-color .15s}
+  .vid:hover{border-color:var(--brass)}
+  .vid-thumb{height:84px; display:grid; place-items:center;
+    background:repeating-linear-gradient(100deg, rgba(138,75,47,.2) 0 5px, rgba(138,75,47,.06) 5px 11px), #1a1411}
+  .play{width:32px;height:32px;border-radius:50%;background:rgba(21,17,14,.7);border:1px solid var(--brass-soft);
+    color:var(--brass-soft); display:grid; place-items:center; font-size:12px; padding-left:2px}
+  .vid-cap{padding:9px 11px; font-size:12px; color:var(--muted)}
+
+  @media (max-width:560px){
+    main{padding:26px 18px 70px}
+    .page-head h1{font-size:27px}
+    .detail-head h1{font-size:24px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="login">
+  <div class="login-card">
+    <div class="mark rosette"></div>
+    <span class="wordmark">Delfina</span>
+    <div class="login-sub">Owner Platform · manage and admire your handmade instrument</div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="you@example.com" value="ana@example.com">
+    </div>
+    <div class="field">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" placeholder="••••••••" value="demo1234">
+    </div>
+    <button class="btn btn-brass" onclick="signIn()">Enter</button>
+    <div class="login-note">Demo build — any credentials work.</div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <header class="bar">
+    <span class="wordmark">Delfina</span>
+    <div class="bar-right">
+      <span id="who">ana@example.com</span>
+      <div class="avatar">A</div>
+      <button class="link-btn" onclick="signOut()">Sign out</button>
+    </div>
+  </header>
+  <main>
+    <!-- Instruments list -->
+    <section id="view-list">
+      <div class="page-head">
+        <span class="eyebrow">Your collection</span>
+        <h1>Instruments</h1>
+        <p>Every Delfina is built entirely by hand. Open an instrument to manage how its case unlocks, check the locator, and view its digital label.</p>
+      </div>
+      <div class="grid" id="inst-grid"></div>
+    </section>
+
+    <!-- Instrument detail -->
+    <section id="view-detail" class="hidden">
+      <button class="back" onclick="showList()">&larr; All instruments</button>
+      <div class="detail-head">
+        <div class="rosette"></div>
+        <div>
+          <span class="eyebrow" id="d-family"></span>
+          <h1 id="d-name"></h1>
+          <div class="detail-meta">Serial <span class="mono" id="d-serial"></span> · built <span id="d-year"></span> · Portugal</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="showTab(this,'p-access')">Access &amp; codes</button>
+        <button class="tab" onclick="showTab(this,'p-locator')">Locator</button>
+        <button class="tab" onclick="showTab(this,'p-label')">Digital label</button>
+      </div>
+
+      <!-- ACCESS -->
+      <div id="p-access" class="panel active">
+        <div class="block">
+          <h3>Unlock code</h3>
+          <div class="desc">The PIN entered after tapping a phone to the case. Used for phone unlock and recovery.</div>
+          <div class="row">
+            <div><span class="pin" id="pin-val">••••••</span></div>
+            <div class="row-actions">
+              <button class="mini" onclick="togglePin()" id="pin-toggle">Reveal</button>
+              <button class="mini" onclick="alert('Opens the change-PIN flow. A new PIN syncs to the case the next time it connects.')">Change</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3>NFC cards</h3>
+          <div class="desc">Tap-to-open cards. A card opens the case directly, offline.</div>
+          <div id="cards-list"></div>
+          <div class="row" style="border-top:1px solid var(--line)">
+            <button class="mini" onclick="alert('Hold a new card to the case in pairing mode to register it.')">+ Register a card</button>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3>Fingerprints</h3>
+          <div class="desc">Stored only on the case, never on our servers. Here you manage which are allowed.</div>
+          <div id="fp-list"></div>
+          <div class="row" style="border-top:1px solid var(--line)">
+            <button class="mini" onclick="alert('Sends the case into enrolment mode on its next connection.')">+ Add a fingerprint</button>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3>Recent access</h3>
+          <div class="desc">Openings recorded by the case.</div>
+          <div id="log-list"></div>
+        </div>
+      </div>
+
+      <!-- LOCATOR -->
+      <div id="p-locator" class="panel">
+        <div class="block">
+          <h3>Locator</h3>
+          <div class="desc">Works with Apple Find My — found through the phones of people passing nearby, even with no internet on the case.</div>
+          <div class="locator-state">
+            <div class="satellite">✓</div>
+            <div>
+              <div class="label">Protected by the Find My network</div>
+              <div class="sub">Last seen by the network 2 hours ago.</div>
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <button class="btn btn-ghost" onclick="alert('Opens Apple Find My, where the live location is shown.')">Locate in Find My</button>
+          </div>
+          <div class="note">For your privacy, the exact location is end-to-end encrypted and shown only in your Apple Find My app — not even Delfina can see it. This page links you straight there.</div>
+
+          <div class="battery-wrap">
+            <div class="row" style="border-top:1px solid var(--line); padding-bottom:0">
+              <div>
+                <div class="label" id="bat-label">Battery — time to replace</div>
+                <div class="sub">Coin cell (CR2032) · installed 11 months ago</div>
+              </div>
+              <button class="mini" onclick="resetBattery()">I replaced it</button>
+            </div>
+            <div class="battery-bar"><div class="battery-fill" id="bat-fill" style="width:8%"></div></div>
+            <div class="battery-meta"><span id="bat-pct">~1 month of charge left</span><span>est. 12-month life</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LABEL -->
+      <div id="p-label" class="panel">
+        <div class="label-intro">This is what a buyer sees when they tap the case's NFC label with a phone.</div>
+        <div class="plate">
+          <div class="plate-inner">
+            <div class="rosette"></div>
+            <div class="plate-maker">
+              <span class="wordmark">Delfina</span>
+              <div class="latin">truly handmade · feito à mão em Portugal</div>
+            </div>
+            <div class="plate-spec" id="spec"></div>
+            <div class="plate-foot">
+              <span id="plate-serial"></span>
+              <span class="verified">● Authenticated</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="videos">
+          <h3>From the workshop</h3>
+          <div class="vid-grid" id="vid-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const DATA = [
+  {
+    id:'dg142', family:'Classical · 7 strings', name:'The Classical', serial:'DG-0142', year:2025,
+    pin:'4827', batteryLow:true,
+    cards:[{n:'Owner card', uid:'04 A2 7B 9C 51 80'},{n:'Case card', uid:'04 11 6F D3 22 90'}],
+    fps:['Right thumb','Left index'],
+    log:[['Today, 09:14','Fingerprint'],['Yesterday, 19:02','NFC card'],['Mon, 21:48','Phone + code']],
+    woods:[
+      ['Top','European spruce',true],['Back & sides','Indian rosewood',true],
+      ['Neck','Spanish cedar',true],['Fingerboard','Ebony',false],['Bridge','Ebony',false]
+    ],
+    videos:['Voicing the top','Bending the sides','Carving the neck','French polish']
+  },
+  {
+    id:'dg098', family:'Parlor · nylon', name:'Parlor', serial:'DG-0098', year:2024,
+    pin:'9163', batteryLow:false,
+    cards:[{n:'Owner card', uid:'04 8D 4A 1E 77 20'}],
+    fps:['Right index'],
+    log:[['Today, 08:30','NFC card'],['Sat, 16:11','Fingerprint']],
+    woods:[
+      ['Top','Western red cedar',true],['Back & sides','Mahogany',true],
+      ['Neck','Mahogany',true],['Fingerboard','Ebony',false]
+    ],
+    videos:['Closing the box','Inlay work','Setting the neck']
+  },
+  {
+    id:'dg157', family:'Flamenco', name:'The Flamenco', serial:'DG-0157', year:2026,
+    pin:'2055', batteryLow:false,
+    cards:[{n:'Owner card', uid:'04 3C 90 B2 08 60'},{n:'Studio card', uid:'04 7E 22 41 9A 10'}],
+    fps:['Left thumb','Right thumb'],
+    log:[['Today, 11:02','Phone + code'],['Thu, 20:20','NFC card']],
+    woods:[
+      ['Top','European spruce',true],['Back & sides','Spanish cypress',true],
+      ['Neck','Spanish cedar',true],['Fingerboard','Ebony',false],['Bridge','Rosewood',true]
+    ],
+    videos:['Golpeador fitting','Voicing the top','French polish']
+  }
+];
+
+let current=null, pinShown=false, batLow=true;
+
+function signIn(){
+  document.getElementById('who').textContent = document.getElementById('email').value || 'owner';
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  renderList();
+}
+function signOut(){
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('login').classList.remove('hidden');
+}
+
+function renderList(){
+  const g=document.getElementById('inst-grid'); g.innerHTML='';
+  DATA.forEach(i=>{
+    const bat = i.batteryLow
+      ? '<span class="chip warn"><span class="dot"></span>Battery low</span>'
+      : '<span class="chip good"><span class="dot"></span>Battery OK</span>';
+    g.insertAdjacentHTML('beforeend', `
+      <button class="inst" onclick="openInst('${i.id}')">
+        <div class="inst-top"><div class="rosette"></div></div>
+        <div class="inst-body">
+          <span class="eyebrow">${i.family}</span>
+          <h3>${i.name}</h3>
+          <div class="inst-serial">${i.serial}</div>
+          <div class="chips">
+            <span class="chip"><span class="dot"></span>Locked</span>
+            <span class="chip good"><span class="dot"></span>Find My</span>
+            ${bat}
+          </div>
+        </div>
+      </button>`);
+  });
+}
+
+function showList(){
+  document.getElementById('view-detail').classList.add('hidden');
+  document.getElementById('view-list').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+function openInst(id){
+  current = DATA.find(d=>d.id===id);
+  pinShown=false; batLow=current.batteryLow;
+  document.getElementById('view-list').classList.add('hidden');
+  document.getElementById('view-detail').classList.remove('hidden');
+
+  document.getElementById('d-family').textContent=current.family;
+  document.getElementById('d-name').textContent=current.name;
+  document.getElementById('d-serial').textContent=current.serial;
+  document.getElementById('d-year').textContent=current.year;
+
+  // pin
+  document.getElementById('pin-val').textContent='••••••';
+  document.getElementById('pin-toggle').textContent='Reveal';
+
+  // cards
+  document.getElementById('cards-list').innerHTML = current.cards.map((c,idx)=>`
+    <div class="row">
+      <div><div class="label">${c.n}</div><div class="uid">${c.uid}</div></div>
+      <div class="row-actions"><button class="mini danger" onclick="revokeCard(${idx})">Revoke</button></div>
+    </div>`).join('');
+
+  // fingerprints
+  document.getElementById('fp-list').innerHTML = current.fps.map((f,idx)=>`
+    <div class="row">
+      <div class="label">${f}</div>
+      <div class="row-actions"><button class="mini danger" onclick="removeFp(${idx})">Remove</button></div>
+    </div>`).join('');
+
+  // log
+  document.getElementById('log-list').innerHTML = current.log.map(l=>`
+    <div class="row"><div class="label">${l[1]}</div><div class="sub" style="margin:0">${l[0]}</div></div>`).join('');
+
+  // battery
+  renderBattery();
+
+  // label spec
+  document.getElementById('spec').innerHTML = current.woods.map(w=>`
+    <div class="spec-row"><span class="k">${w[0]}</span>
+      <span class="v">${w[1]}${w[2]?'<small>ECO-CERTIFIED</small>':''}</span></div>`).join('');
+  document.getElementById('plate-serial').textContent = current.serial + ' · ' + current.year;
+
+  // videos
+  document.getElementById('vid-grid').innerHTML = current.videos.map(v=>`
+    <div class="vid" onclick="alert('Plays: ${v}')">
+      <div class="vid-thumb"><div class="play">▶</div></div>
+      <div class="vid-cap">${v}</div>
+    </div>`).join('');
+
+  // reset tabs
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p-access').classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function showTab(btn,id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function togglePin(){
+  pinShown=!pinShown;
+  document.getElementById('pin-val').textContent = pinShown? current.pin.padEnd(6,'•') : '••••••';
+  document.getElementById('pin-toggle').textContent = pinShown? 'Hide' : 'Reveal';
+}
+
+function revokeCard(idx){
+  if(!confirm('Revoke this card? It will stop opening the case after the next sync.')) return;
+  current.cards.splice(idx,1); openInst(current.id);
+}
+function removeFp(idx){
+  if(!confirm('Remove this fingerprint?')) return;
+  current.fps.splice(idx,1); openInst(current.id);
+}
+
+function renderBattery(){
+  const fill=document.getElementById('bat-fill');
+  const label=document.getElementById('bat-label');
+  const pct=document.getElementById('bat-pct');
+  if(batLow){
+    fill.style.width='8%'; fill.style.background='linear-gradient(90deg,var(--warn),#e0a35a)';
+    label.textContent='Battery — time to replace';
+    pct.textContent='~1 month of charge left';
+  }else{
+    fill.style.width='92%'; fill.style.background='linear-gradient(90deg,var(--good),#a8c98c)';
+    label.textContent='Battery — healthy';
+    pct.textContent='~11 months of charge left';
+  }
+}
+function resetBattery(){
+  batLow=false; current.batteryLow=false; renderBattery(); renderList();
+}
+</script>
+</body>
+</html>
